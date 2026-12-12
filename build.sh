@@ -1,40 +1,61 @@
-#!/bin/sh
+#!/bin/bash
 
-set -e
+set -euo pipefail
 
-# Get version
-version=$(xcodebuild -showBuildSettings | grep MARKETING_VERSION | awk '{print $3}')
+if [[ "$(uname -s)" != "Darwin" ]]; then
+	echo "Error: this build must run on macOS." >&2
+	exit 1
+fi
 
-# Build xcode project
-xcodebuild -project wenigwarden.xcodeproj \
+if [[ "$(uname -m)" != "arm64" ]]; then
+	echo "Error: this build must run on an Apple Silicon macOS host." >&2
+	exit 1
+fi
+
+root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$root_dir"
+
+mkdir -p build/Release
+
+xcodebuild -resolvePackageDependencies \
+	-project wenigwarden.xcodeproj \
+	-scheme wenigwarden
+
+xcodebuild \
+	-project wenigwarden.xcodeproj \
 	-scheme wenigwarden \
-	ARCHS=arm64 \
-	-destination "platform=macOS,arch=arm64" \
 	-configuration Release \
+	-destination "platform=macOS,arch=arm64" \
+	ARCHS=arm64 \
+	ONLY_ACTIVE_ARCH=NO \
 	CODE_SIGN_IDENTITY="-" \
 	CODE_SIGNING_REQUIRED=NO \
 	CODE_SIGNING_ALLOWED=NO \
-	PROVISIONING_PROFILE="" \
-	CONFIGURATION_BUILD_DIR="$(pwd)/build/Release"
+	CONFIGURATION_BUILD_DIR="$root_dir/build/Release"
 
-codesign --force --deep --sign - "$(pwd)/build/Release/Wenigwarden.app"
+app="$root_dir/build/Release/Wenigwarden.app"
+test -d "$app"
 
-# Sign Sparkle
-current_dir=$(pwd)
-cd "$(pwd)/build/Release/Wenigwarden.app/Contents/Frameworks"
-codesign -f -s - -o runtime Sparkle.framework/Versions/B/XPCServices/Installer.xpc
-codesign -f -s - -o runtime --preserve-metadata=entitlements Sparkle.framework/Versions/B/XPCServices/Downloader.xpc
-codesign -f -s - -o runtime Sparkle.framework/Versions/B/Autoupdate
-codesign -f -s - -o runtime Sparkle.framework/Versions/B/Updater.app
-codesign -f -s - -o runtime Sparkle.framework
-cd "$current_dir"
+codesign --force --deep --sign - "$app"
 
-# Create dmg
-dmgpath="build/Release/wenigwarden-$version.dmg"
-rm "$dmgpath" || true
-appdmg appdmg.json "$dmgpath"
+version="$(
+	xcodebuild -showBuildSettings \
+		-project wenigwarden.xcodeproj \
+		-scheme wenigwarden \
+		-configuration Release |
+		awk '/MARKETING_VERSION =/{print $3; exit}'
+)"
 
-# Generate sparkple signature
-DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData"
-PROJECT_PATH=$(find "$DERIVED_DATA" -name "wenigwarden-*" -type d -maxdepth 1)
-"$PROJECT_PATH/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update" "$dmgpath"
+dmg="$root_dir/build/Release/wenigwarden-$version-arm64.dmg"
+zip="$root_dir/build/Release/wenigwarden-$version-arm64.zip"
+
+rm -f "$dmg" "$zip"
+
+hdiutil create \
+	-volname "Wenigwarden" \
+	-srcfolder "$app" \
+	-ov \
+	-format UDZO \
+	"$dmg"
+
+ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
