@@ -266,7 +266,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				7E77A5252C779B9200EC9A1D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				7E7CE22F2D2940D8005CFF39 /* App */,
@@ -319,7 +318,6 @@
 			);
 			mainGroup = 7E0EAFBD2C73584800030BC5;
 			packageReferences = (
-				7E0EAFD82C735A0500030BC5 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
 				7E0EAFF12C73984A00030BC5 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				7E3387A02C74B292003EE9DF /* XCRemoteSwiftPackageReference "CryptoSwift" */,
 				7E0875742CC0E6C700C7834A /* XCRemoteSwiftPackageReference "KeychainAccess" */,
@@ -391,13 +389,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		7E77A5252C779B9200EC9A1D /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			productRef = 7E77A5242C779B9200EC9A1D /* SwiftLintBuildToolPlugin */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7E0EAFD32C73584A00030BC5 /* Debug */ = {
@@ -641,14 +632,6 @@
 				kind = branch;
 			};
 		};
-		7E0EAFD82C735A0500030BC5 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.56.1;
-			};
-		};
 		7E0EAFF12C73984A00030BC5 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
@@ -716,11 +699,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7E74AA502D3FBACB008EEB98 /* XCRemoteSwiftPackageReference "SwiftOTP" */;
 			productName = SwiftOTP;
-		};
-		7E77A5242C779B9200EC9A1D /* SwiftLintBuildToolPlugin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7E0EAFD82C735A0500030BC5 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
-			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 		7E880F882D2D5AF100130EB9 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;

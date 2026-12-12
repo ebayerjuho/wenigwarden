@@ -33,7 +33,7 @@ xcodebuild \
 	CODE_SIGNING_ALLOWED=NO \
 	CONFIGURATION_BUILD_DIR="$root_dir/build/Release"
 
-app="$root_dir/build/Release/Wenigwarden.app"
+app="$root_dir/build/Release/wenigwarden.app"
 test -d "$app"
 
 codesign --force --deep --sign - "$app"
